@@ -11,9 +11,9 @@ alone; the Skill provides the evidence those comparisons need.
 | 评分点 | 负责的脚本/规则 | 自检项 | 产物证据 |
 |---|---|---|---|
 | 任务完成度 15 — 走通“读源数据→出图→调样式→校验→交付可编辑文件” | `SKILL.md` Workflow Step 0–9；`run_case.py` 一键驱动（spec→图+glyph_map+自检+result.json）；`figurelib.load_table`→`render_data_figure`/`render_multi_panel`/`render_diagram`→`apply_style`→`run_selfcheck` | `run_selfcheck` 全部项 | `figure.svg/pdf/png` + `result.json` |
-| 结果正确性 15 — 数值↔图元、刻度/单位量级、误差线、显著性、图例↔系列、实体命名 | `figurelib`：`render_data_figure` 逐图元写 `source.value`；`add_significance` 记录 test/label；`_decorate_axes` 加单位；`find_cjk_font` | `glyphs_have_source_value`、`no_null_glyphs`、`y_unit_or_declared`、`error_kind_recorded`、`significance_has_source`、`legend_matches_series`、`no_placeholder_labels` | `*_glyph_map.json`（每图元含 file/column/row/value） |
-| 结果完整性 5 — 六类检查点齐备 | `checklists/verification.md`（六类逐项）；`render_diagram` 记录实体/关系 | `run_selfcheck` + 人工勾选清单 | `result.json.verification` 逐项 status |
-| 结果可核验性 5 — 源数据版本、字段映射、脚本、导出参数、可重跑 | `result.schema.md` 的 `sources`(hash)、`data_mapping`、`outputs`；`save_figure` 固定导出参数 | `result.json` 含 `sources`/`data_mapping`/`changes` | `result.json` + `figurelib.py`（可复跑）+ `*_glyph_map.json` |
+| 结果正确性 15 — 数值↔图元、刻度/单位量级、误差线、显著性、图例↔系列、实体命名 | `figurelib`：`render_data_figure` 逐图元写 `source.value`；`add_significance` 记录 test/label；`_decorate_axes` 加单位；`find_cjk_font`；`validate_figure` 读回渲染柱高与源值比对 | `glyphs_have_source_value`、`bar_heights_match_source`、`no_null_glyphs`、`y_unit_or_declared`、`error_kind_recorded`、`significance_has_source`、`legend_matches_series`、`no_placeholder_labels` | `*_glyph_map.json`（每图元含 file/column/row/value） |
+| 结果完整性 5 — 六类检查点齐备 | `checklists/verification.md`（六类逐项）；`render_diagram` 记录实体/关系；`run_case.py` 在 `result.json.checkpoints` 显式输出六类状态 | `run_selfcheck` + `checkpoints`（六类→对应自检项的 pass/fail） | `result.json.checkpoints`（scientific_entities/spatial_relations/data_encoding/legend_annotation/editable_source/export_format） |
+| 结果可核验性 5 — 源数据版本、字段映射、脚本、导出参数、可重跑 | `result.schema.md` 的 `sources`(hash)、`data_mapping`、`outputs`；`save_figure` 固定导出参数；`run_case.py` 保存 `<name>_spec.json` + 记录 `tool_version` | `result.json` 含 `sources`/`data_mapping`/`changes`/`tool_version` | `result.json` + `<name>_spec.json`（一条命令原样复跑）+ `figurelib.py` + `*_glyph_map.json` |
 
 ## 2. 使用增益 (25)
 
@@ -37,7 +37,7 @@ alone; the Skill provides the evidence those comparisons need.
 |---|---|---|---|
 | 调用与易用性 3 — 正确触发、按说明从数据走到成图 | `SKILL.md` Workflow + `examples/README.md` 最小示例 | `examples/README.md` 可复跑 | 示例 |
 | 运行稳定性 4 — 不同规模/图型/字体下重复运行稳定 | `figurelib` 支持 bar/line/scatter/box/heatmap + diagram；`find_cjk_font` 动态探测字体；无 pandas 也可读 CSV/TSV/JSON | `run_selfcheck`（含空图/空值探测） | 本地验证：5 图型 + 示意图 + CJK 全通过 |
-| 异常处理 3 — 缺列/空值/量级异常/标签过长/字体缺失/导出失败/遮挡 | `SKILL.md` Error handling；`load_table` 缺列报错；`no_null_glyphs` 抓空值；单系列去图例避免遮挡；字体回退 | `no_null_glyphs`、`y_unit_or_declared`、`no_placeholder_labels`、`png_not_blank` | `result.json.limitations` 如实记录 |
+| 异常处理 3 — 缺列/空值/量级异常/标签过长/字体缺失/导出失败/遮挡 | `SKILL.md` Error handling；`load_table` 缺列报错；`no_null_glyphs` 抓空值；`no_magnitude_anomaly` 抓量级异常（>1000× 中位数）；单系列去图例避免遮挡；字体回退 | `no_null_glyphs`、`no_magnitude_anomaly`、`y_unit_or_declared`、`no_placeholder_labels`、`png_not_blank` | `result.json.limitations` 如实记录 |
 
 ## 5. 生态贡献 (10)
 
