@@ -24,6 +24,28 @@ This skill applies whenever a case asks you to **create, re-draw, or edit** a sc
 
 If `/skills/weekly-skill` is not present, apply the recipes inline from this file.
 
+## Fast path (preferred — three commands)
+
+For the common case (a chart or a diagram from a table/paper), the shortest
+correct path is:
+
+1. Read `/input/case.json`, `task.md`, and the actual data/PDF. Write the
+   `figure_spec` (see Step 1) into `spec.json`.
+2. Run the driver:
+
+   ```bash
+   python /skills/weekly-skill/scripts/run_case.py --spec spec.json --out /app/output --name figure1 --case-id CASE
+   ```
+
+3. Read the printed verification. If any check is `fail`, fix the spec or the
+   source reading and re-run. The exact spec is saved as `figure1_spec.json` next
+   to the figure, so the result is re-runnable verbatim.
+
+This one command produces the editable SVG, embedded-font PDF, high-DPI PNG,
+glyph map, and `result.json` (case_id, status, six checkpoints, sources,
+verification, changes, uncertainty, tool version). Fall back to the step-by-step
+workflow below only when the source needs unusual handling.
+
 ## Workflow (follow in order)
 
 ### Step 0 — Inventory the case
