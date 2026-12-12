@@ -16,6 +16,8 @@ invent scores or fabricate data.
 | `data_mapping` | array | glyph-to-source records (or a path to the glyph_map file) |
 | `sources` | array | source files with role and version/hash |
 | `verification` | object | checks run and their results |
+| `checkpoints` | object | six-checkpoint status derived from the checks |
+| `tool_version` | string | version of the rendering library used (for exact re-runs) |
 | `changes` | array | edits made and why |
 | `uncertainty` | string | what is uncertain and how it could be wrong |
 | `limitations` | string | what is missing / not done (empty if none) |
@@ -90,6 +92,31 @@ One record per glyph (or the full array inlined):
   ],
   "summary": "all checks pass"
 }
+```
+
+### `checkpoints`
+
+The six required checkpoint classes, each derived from the actual checks (so a
+`pass` here is backed by a real check, not a claim):
+
+```json
+{
+  "scientific_entities": "pass",
+  "spatial_relations": "pass",
+  "data_encoding": "pass",
+  "legend_annotation": "pass",
+  "editable_source": "pass",
+  "export_format": "pass"
+}
+```
+
+### Reproducibility
+
+`run_case.py` writes the exact spec it consumed to `<name>_spec.json` next to the
+figure, and records `tool_version`. A reviewer re-runs the identical figure with:
+
+```bash
+python run_case.py --spec figure1_spec.json --out /app/output --name figure1 --case-id CASE
 ```
 
 ### `changes`
