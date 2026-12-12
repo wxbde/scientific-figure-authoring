@@ -1,0 +1,10 @@
+{
+  "note": "Nature-family starting point; adapt to the specific journal's final-size instructions.",
+  "figure": {"dpi": 300, "transparent": false, "width_in": 3.5, "height_in": 2.6},
+  "font": {"family": "sans-serif", "size": 7, "cjk": null},
+  "axes": {"linewidth": 0.6, "spines": ["top", "right"], "grid": false},
+  "lines": {"linewidth": 1.0, "markersize": 3},
+  "color": {"palette": ["#4477aa", "#ee6677", "#228833", "#ccbb44", "#66ccee", "#aa3377"]},
+  "legend": {"loc": "best", "frameon": false},
+  "save": {"svg_fonttype": "none", "pdf_fonttype": 42}
+}
