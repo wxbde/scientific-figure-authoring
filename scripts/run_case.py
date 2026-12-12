@@ -65,6 +65,12 @@ def main() -> None:
     case_id = args.case_id or spec.get("case_id") or "unknown"
     os.makedirs(args.out, exist_ok=True)
 
+    # Persist the exact spec so a reviewer can re-run verbatim:
+    #   python run_case.py --spec <name>_spec.json --out ... --name <name> --case-id <case_id>
+    spec_save_path = os.path.join(args.out, f"{args.name}_spec.json")
+    with open(spec_save_path, "w", encoding="utf-8") as fh:
+        json.dump(spec, fh, ensure_ascii=False, indent=2)
+
     status = "success"
     limitations: list = list(spec.get("limitations") or [])
     all_glyphs: list = []
@@ -90,6 +96,21 @@ def main() -> None:
     if fails:
         limitations.append("selfcheck fails: " + ", ".join(c["name"] for c in fails))
 
+    def cstat(*names: str) -> str:
+        relevant = [c for c in all_checks if c.get("name") in names]
+        if not relevant:
+            return "n/a"
+        return "pass" if all(c.get("status") == "pass" for c in relevant) else "fail"
+
+    checkpoints = {
+        "scientific_entities": cstat("no_placeholder_labels"),
+        "spatial_relations": cstat("axes_present", "visual_elements_present"),
+        "data_encoding": cstat("glyphs_have_source_value", "no_null_glyphs", "bar_heights_match_source"),
+        "legend_annotation": cstat("legend_matches_series", "y_unit_or_declared", "error_kind_recorded"),
+        "editable_source": cstat("svg_exists", "svg_has_text"),
+        "export_format": cstat("pdf_exists", "pdf_non_trivial", "png_exists", "png_not_blank"),
+    }
+
     result = {
         "case_id": case_id,
         "status": status,
@@ -102,6 +123,8 @@ def main() -> None:
             "checks": all_checks,
             "summary": f"{len(all_checks) - len(fails)}/{len(all_checks)} pass",
         },
+        "checkpoints": checkpoints,
+        "tool_version": getattr(fl, "__version__", "unknown"),
         "changes": spec.get("changes", []),
         "uncertainty": spec.get("uncertainty", ""),
         "limitations": limitations,
