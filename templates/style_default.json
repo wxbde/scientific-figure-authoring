@@ -1,0 +1,9 @@
+{
+  "figure": {"dpi": 300, "transparent": false, "width_in": 4.5, "height_in": 3.5},
+  "font": {"family": "sans-serif", "size": 10, "cjk": null},
+  "axes": {"linewidth": 0.8, "spines": ["top", "right"], "grid": false},
+  "lines": {"linewidth": 1.2, "markersize": 4},
+  "color": {"palette": ["#4477aa", "#ee6677", "#228833", "#ccbb44", "#66ccee", "#aa3377"]},
+  "legend": {"loc": "best", "frameon": false},
+  "save": {"svg_fonttype": "none", "pdf_fonttype": 42}
+}
