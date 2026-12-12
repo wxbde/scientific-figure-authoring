@@ -1,0 +1,10 @@
+{
+  "note": "ACS-family starting point; single-column ~3.25 in, double ~7 in; use 600 dpi for line art.",
+  "figure": {"dpi": 600, "transparent": false, "width_in": 3.25, "height_in": 2.6},
+  "font": {"family": "sans-serif", "size": 8, "cjk": null},
+  "axes": {"linewidth": 0.8, "spines": ["top", "right"], "grid": false},
+  "lines": {"linewidth": 1.2, "markersize": 4},
+  "color": {"palette": ["#000000", "#e31a1c", "#1f78b4", "#33a02c", "#ff7f00", "#6a3d9a"]},
+  "legend": {"loc": "best", "frameon": false},
+  "save": {"svg_fonttype": "none", "pdf_fonttype": 42}
+}
