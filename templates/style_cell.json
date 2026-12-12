@@ -1,0 +1,10 @@
+{
+  "note": "Cell-family starting point; single-column width ~85 mm; adapt final size.",
+  "figure": {"dpi": 300, "transparent": false, "width_in": 3.35, "height_in": 2.8},
+  "font": {"family": "sans-serif", "size": 7, "cjk": null},
+  "axes": {"linewidth": 0.7, "spines": ["top", "right"], "grid": false},
+  "lines": {"linewidth": 1.1, "markersize": 3.5},
+  "color": {"palette": ["#d62728", "#1f77b4", "#2ca02c", "#ff7f0e", "#9467bd", "#8c564b"]},
+  "legend": {"loc": "best", "frameon": false},
+  "save": {"svg_fonttype": "none", "pdf_fonttype": 42}
+}
