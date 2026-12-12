@@ -25,6 +25,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib import font_manager as fm  # noqa: E402
 
+__version__ = "0.2.0"
+
 # --------------------------------------------------------------------------- #
 # Style
 # --------------------------------------------------------------------------- #
@@ -621,6 +623,30 @@ def validate_figure(fig, spec: Dict[str, Any], glyphs: List[Dict[str, Any]]) -> 
         n_sig_src = sum(1 for g in sig_glyphs if g.get("source"))
         check("significance_has_source", n_sig_src == len(sig_glyphs),
               f"{n_sig_src}/{len(sig_glyphs)} significance marks carry a source")
+
+    # bidirectional mapping: rendered bar heights must equal the recorded source values
+    bar_glyphs = [g for g in glyphs if g.get("kind") == "bar"]
+    if bar_glyphs:
+        patches = [p for ax in fig.axes for p in ax.patches if hasattr(p, "get_height")]
+        heights = sorted(round(float(p.get_height()), 6) for p in patches)
+        src_vals = sorted(round(float(g["source"]["value"]), 6) for g in bar_glyphs
+                          if isinstance(g.get("source", {}).get("value"), (int, float)))
+        ok = (len(heights) == len(src_vals)
+              and all(abs(a - b) <= 1e-4 for a, b in zip(heights, src_vals)))
+        check("bar_heights_match_source", ok,
+              f"rendered {len(heights)} bar heights vs {len(src_vals)} source values: "
+              f"{'MATCH' if ok else 'MISMATCH'}")
+
+    # magnitude anomaly heuristic: a value >1000x the median of the rest is a red flag
+    mags = [abs(float(g["source"]["value"])) for g in glyphs
+            if g.get("kind") in DATA_KINDS and isinstance(g.get("source", {}).get("value"), (int, float))]
+    mags = [m for m in mags if m > 0]
+    if len(mags) >= 3:
+        med = sorted(mags)[len(mags) // 2]
+        if med > 0:
+            outliers = sorted(m for m in mags if m > 1000 * med)
+            check("no_magnitude_anomaly", not outliers,
+                  f"values >1000x median ({med:.3g}): {outliers or 'none'}")
 
     # per-axes annotation checks (single-panel vs multi-panel)
     panels = spec.get("panels")
